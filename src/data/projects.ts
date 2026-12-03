@@ -16,6 +16,19 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "Habit Quest",
+    description:
+      "目標を決めて習慣を記録すると、目標ごとの動物キャラクターがマッチョに育っていく習慣管理アプリです。タスク、1日の振り返り、育てたキャラクターのコレクションも備え、メール確認付きの登録と二段階認証でデータを守ります。",
+    kind: "習慣管理 Webアプリ",
+    role: "設計、デザイン、実装",
+    techs: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "Vitest"],
+    year: 2026,
+    host: "Vercel",
+    // 公開URL：Vercel の本番用のURL（ログインなしで開けるもの）が分かったら url に追加する
+    github: "https://github.com/ryoppip/task-app",
+    featured: true,
+  },
+  {
     title: "RYO TECH",
     description:
       "このサイトです。Web開発の学習記録と制作実績を発信する個人ブログとして、設計から公開まで自分で作りました。",
@@ -26,7 +39,6 @@ export const projects: Project[] = [
     host: "Vercel",
     url: "https://blog-create-seven.vercel.app/",
     github: "https://github.com/ryoppip/blog-create",
-    featured: true,
   },
 ];
 

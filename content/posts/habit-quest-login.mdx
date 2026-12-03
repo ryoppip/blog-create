@@ -1,0 +1,145 @@
+---
+title: "Supabase で習慣アプリにログイン機能を付けた話"
+date: "2026-12-04"
+description: "習慣管理アプリ Habit Quest に、メール確認付きの登録、二段階認証、アカウント削除までを Supabase で実装しました。仕組みと、データを守るために工夫したことをまとめます。"
+tags: ["Supabase", "Next.js", "認証"]
+draft: true
+---
+
+習慣を記録すると動物のキャラクターが育っていくアプリ「Habit Quest」を作っています。最初は記録をブラウザの中（localStorage）に保存していましたが、それだと別の端末から使えず、ブラウザのデータを消すと記録も消えてしまいます。
+
+そこで、Supabase を使ってログイン機能を付け、記録をサーバーに保存するようにしました。この記事では、作った機能と、その仕組みを紹介します。
+
+## 作った機能
+
+ログインまわりで作ったのは、次の5つです。
+
+- メールアドレスとパスワードでの新規登録（確認メール付き）
+- ログイン
+- 二段階認証（スマートフォンの認証アプリのコードを使う）
+- 端末ごとのログアウト
+- アカウントの削除
+
+Supabase は、ログインの仕組み（Supabase Auth）とデータベース（PostgreSQL）をまとめて用意してくれるサービスです。パスワードの安全な保存や、ログイン状態の管理を自分で作らなくてよいのが大きな利点です。
+
+## ログインしているかで画面を切り替える
+
+アプリ全体を `AuthGate` という部品で包み、ログインの状態によって表示を切り替えています。
+
+```tsx title="src/components/providers/auth-gate.tsx（一部）"
+const [session, setSession] = useState<Session | null | undefined>(undefined);
+
+useEffect(() => {
+  const supabase = getSupabase();
+  void supabase.auth.getSession().then(({ data }) => setSession(data.session));
+  const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+  return () => data.subscription.unsubscribe();
+}, []);
+
+if (session === undefined) return <p>読み込み中…</p>;
+if (session === null) return <LoginScreen />;
+```
+
+`session` には3つの状態があります。
+
+- `undefined`：まだ確認中
+- `null`：ログインしていない
+- 値がある：ログインしている
+
+`onAuthStateChange` は、ログインやログアウトが起きるたびに呼ばれます。そのため、ログイン画面でログインに成功すると、何もしなくても自動でアプリの画面に切り替わります。
+
+ちなみに、Supabase の接続先が設定されていないときは、ログインなしで localStorage に保存する元の動きに戻るようにしています。データの保存先を選ぶ場所を1か所にまとめておいたので、この切り替えは簡単でした。
+
+## メール確認付きの新規登録
+
+新規登録では `signUp` を呼びます。`emailRedirectTo` に、確認メールのリンクを開いたあとに戻ってくるアドレスを渡します。
+
+```tsx title="src/components/auth/login-screen.tsx（一部）"
+const { data, error } = await auth.signUp({
+  email: trimmed,
+  password,
+  options: { emailRedirectTo: window.location.origin },
+});
+```
+
+登録すると確認メールが届き、メールのリンクを開くと登録が完了します。他人のメールアドレスで勝手に登録されるのを防ぐためです。確認メールが届かない人のために、送り直しのボタンも付けました。
+
+また、すでに登録されているメールアドレスで登録しようとしたときも、新しい登録と同じ「確認メールを送りました」という案内を出しています。「このアドレスは登録済みです」と表示すると、そのアドレスでこのアプリを使っていることが、ほかの人に分かってしまうからです。
+
+Supabase のエラーは英語のコード（`invalid_credentials` など）で返ってくるので、画面に出す日本語に置き換える関数を用意しています。
+
+```ts title="src/lib/supabase/auth-messages.ts（一部）"
+switch (error.code) {
+  case "invalid_credentials":
+    return "メールアドレスかパスワードが違います。";
+  case "email_not_confirmed":
+    return "確認メールのリンクを開いてから、ログインしてください。";
+  // ...
+}
+```
+
+## 自分のデータだけを読み書きできるようにする
+
+ログイン機能で一番大事なのは、**ほかの人のデータを見られないようにすること**です。Supabase では、データベースの RLS（Row Level Security、行ごとのアクセス制限）でこれを実現します。
+
+```sql title="supabase/migrations/..._init.sql（一部）"
+alter table public.goals enable row level security;
+
+create policy "自分の目標" on public.goals
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+```
+
+`auth.uid()` は、ログインしている人の ID です。この設定で、「`user_id` が自分の ID と同じ行だけ読み書きできる」というルールを、データベースそのものにかけられます。たとえアプリの画面側に不具合があっても、データベースがほかの人のデータを返さないので安心です。目標、習慣、記録、タスクなど、すべてのテーブルにかけています。
+
+## 二段階認証
+
+パスワードが漏れても乗っ取られないよう、二段階認証も付けました。Google Authenticator などの認証アプリに表示される6桁のコードを、パスワードのあとに入力する方式（TOTP）です。設定画面で、使いたい人だけが有効にできます。
+
+Supabase では、ログインの強さが2段階で表されます。
+
+- `aal1`：パスワードだけでログインした状態
+- `aal2`：二段階認証のコードまで確認した状態
+
+二段階認証を有効にしている人が `aal1` のままなら、アプリの画面の代わりにコードの入力画面を出します。
+
+ただ、画面を出し分けるだけでは不十分です。画面を通さずにデータベースへ直接アクセスされると、コードを入力しなくてもデータを読めてしまうからです。そこで、データベース側にも「二段階認証を有効にしている人は `aal2` でなければ読み書きできない」というルールを足しました。
+
+```sql title="supabase/migrations/..._require_mfa.sql（一部）"
+create policy "二段階認証" on public.goals
+  as restrictive for all to authenticated
+  using ((select public.is_mfa_satisfied()))
+  with check ((select public.is_mfa_satisfied()));
+```
+
+`as restrictive` を付けたルールは、ほかのルールと「かつ（AND）」で組み合わされます。つまり、「自分のデータであること」と「二段階認証の条件を満たしていること」の両方が必要になります。
+
+ここで1つ気づいたことがあります。習慣の達成を記録する処理などは、データベースの関数として作っていて、関数は RLS のルールを通らない設定（`security definer`）で動いています。そのため、関数の中でも同じ条件を確かめるようにしました。
+
+```sql title="supabase/migrations/..._require_mfa.sql（一部）"
+if not public.is_mfa_satisfied() then
+  raise exception 'mfa_required' using errcode = '42501';
+end if;
+```
+
+## ログアウトとアカウント削除
+
+ログアウトは、その端末だけで行うようにしました。スマートフォンでログアウトしても、パソコンのログインは続きます。
+
+```ts title="ログアウト"
+await getSupabase().auth.signOut({ scope: "local" });
+```
+
+アカウントの削除は、データベースの関数 `delete_account` で行います。誤って消してしまわないよう、もう一度パスワードを入力してもらい、関数の中でパスワードが正しいか確かめてから削除します。目標や習慣などのデータは、アカウントと一緒に自動で消えるようにしています。
+
+## まとめ
+
+Supabase を使うことで、パスワードの保存やログイン状態の管理といった難しい部分を任せつつ、次のようなしっかりした仕組みを作れました。
+
+- メール確認付きの登録で、なりすまし登録を防ぐ
+- RLS で、自分のデータだけを読み書きできるようにする
+- 二段階認証を、画面とデータベースの両方で強制する
+- 端末ごとのログアウトと、パスワード確認付きのアカウント削除
+
+特に、「画面で隠すだけでなく、データベースでも守る」という考え方は、今回の実装でいちばん学びになったところです。
