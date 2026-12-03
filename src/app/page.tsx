@@ -5,7 +5,7 @@ import { Masthead, SiteFacts } from "@/components/home/Masthead";
 import { WorksBand } from "@/components/home/WorksBand";
 import { Container } from "@/components/layout/Container";
 import { ProfileSummary } from "@/components/profile/ProfileSummary";
-import { featuredProjects } from "@/data/projects";
+import { homeProjects } from "@/data/projects";
 import { pageMetadata } from "@/lib/metadata";
 import { getAllPosts, getTagCounts } from "@/lib/posts";
 
@@ -40,7 +40,8 @@ export default function Home() {
         </Container>
       </section>
 
-      {featuredProjects.length > 0 && <WorksBand projects={featuredProjects} />}
+      {/* 制作実績はカルーセルで切り替える。featured: true の実績が最初に表示される */}
+      {homeProjects.length > 0 && <WorksBand projects={homeProjects} />}
 
       <section className="py-28 max-sm:py-20">
         <Container>

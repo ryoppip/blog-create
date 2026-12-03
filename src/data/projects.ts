@@ -43,3 +43,6 @@ export const projects: Project[] = [
 ];
 
 export const featuredProjects = projects.filter((project) => project.featured);
+
+// トップページのカルーセルに並べる順番。featured: true の実績を先頭にし、残りをその後ろに並べる
+export const homeProjects = [...featuredProjects, ...projects.filter((project) => !project.featured)];

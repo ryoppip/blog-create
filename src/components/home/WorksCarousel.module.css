@@ -1,0 +1,125 @@
+/* トップページの制作実績のカルーセル。藍色の欄の上に置く */
+
+/* 実績を横一列に並べ、1件ずつぴたっと止まるようにスクロールさせる */
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.track:focus-visible {
+  outline: 2px solid var(--band-foreground);
+  outline-offset: 6px;
+}
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* 下の操作部分：左に番号と点、右に矢印 */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 48px;
+}
+.position {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.counter {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--band-muted);
+}
+.counter b {
+  font-weight: 500;
+  color: var(--band-foreground);
+}
+.dots {
+  display: flex;
+  gap: 8px;
+}
+/* 点は押せる大きさを確保しつつ、見た目は細い線にする */
+.dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dot::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--band-line);
+  transition:
+    width 0.3s,
+    background-color 0.3s;
+}
+.dot[aria-current="true"]::before {
+  width: 28px;
+  background: var(--accent-2);
+}
+
+.arrows {
+  display: flex;
+  gap: 10px;
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--band-foreground);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--band-foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+.arrow:hover:not(:disabled) {
+  background: var(--band-foreground);
+  color: var(--band);
+}
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.arrow svg {
+  width: 18px;
+  height: 18px;
+}
+.dot:focus-visible,
+.arrow:focus-visible {
+  outline: 2px solid var(--band-foreground);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+  .dot::before,
+  .arrow {
+    transition: none;
+  }
+}
