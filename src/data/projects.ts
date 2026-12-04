@@ -24,7 +24,8 @@ export const projects: Project[] = [
     techs: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "Vitest"],
     year: 2026,
     host: "Vercel",
-    // 公開URL：Vercel の本番用のURL（ログインなしで開けるもの）が分かったら url に追加する
+    // 本番用のURL。公開のたびに作られる専用のURL（〜-xxxxx-ryoya4.vercel.app）はログインが必要なので使わない
+    url: "https://habit-quest-ashy-two.vercel.app/",
     github: "https://github.com/ryoppip/task-app",
     featured: true,
   },
