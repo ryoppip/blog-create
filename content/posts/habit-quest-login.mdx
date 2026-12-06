@@ -1,7 +1,7 @@
 ---
 title: "Supabase で習慣アプリにログイン機能を付けた話"
 date: "2026-12-04"
-description: "習慣管理アプリ Habit Quest に、メール確認付きの登録、二段階認証、アカウント削除までを Supabase で実装しました。仕組みと、データを守るために工夫したことをまとめます。"
+description: "習慣管理アプリ Habit Quest に、ログイン、二段階認証、アカウント削除までを Supabase で実装しました。仕組みと、データを守るために工夫したことをまとめます。"
 tags: ["Supabase", "Next.js", "認証"]
 draft: false
 ---
@@ -14,7 +14,7 @@ draft: false
 
 ログインまわりで作ったのは、次の5つです。
 
-- メールアドレスとパスワードでの新規登録（確認メール付き）
+- メールアドレスとパスワードでの新規登録
 - ログイン
 - 二段階認証（スマートフォンの認証アプリのコードを使う）
 - 端末ごとのログアウト
@@ -50,23 +50,19 @@ if (session === null) return <LoginScreen />;
 
 ちなみに、Supabase の接続先が設定されていないときは、ログインなしで localStorage に保存する元の動きに戻るようにしています。データの保存先を選ぶ場所を1か所にまとめておいたので、この切り替えは簡単でした。
 
-## メール確認付きの新規登録
+## 新規登録とログイン
 
-新規登録では `signUp` を呼びます。`emailRedirectTo` に、確認メールのリンクを開いたあとに戻ってくるアドレスを渡します。
+新規登録では `signUp`、ログインでは `signInWithPassword` を呼びます。どちらも、メールアドレスとパスワードを渡すだけです。
 
-```tsx title="src/components/auth/login-screen.tsx（一部）"
-const { data, error } = await auth.signUp({
-  email: trimmed,
-  password,
-  options: { emailRedirectTo: window.location.origin },
-});
+```tsx title="src/components/auth/login-screen.tsx（一部を簡略化）"
+// 新規登録
+const { data, error } = await auth.signUp({ email: trimmed, password });
+
+// ログイン
+const { error } = await auth.signInWithPassword({ email: trimmed, password });
 ```
 
-登録すると確認メールが届き、メールのリンクを開くと登録が完了します。他人のメールアドレスで勝手に登録されるのを防ぐためです。確認メールが届かない人のために、送り直しのボタンも付けました。
-
-また、すでに登録されているメールアドレスで登録しようとしたときも、新しい登録と同じ「確認メールを送りました」という案内を出しています。「このアドレスは登録済みです」と表示すると、そのアドレスでこのアプリを使っていることが、ほかの人に分かってしまうからです。
-
-なお、公開中の Habit Quest では、どなたでも気軽に試せるよう、今はメールの確認をオフにしています（Supabase の設定で切り替えられます）。オフのときは、登録と同時にログインしてアプリが始まります。設定をオンに戻せば、ここで紹介した確認メールの仕組みがそのまま動きます。
+登録が終わると、そのままログインした状態になり、ホーム画面からアプリが始まります。登録のためにメールを開く手間がないので、気軽に試してもらえます。パスワードは8文字以上にしてもらい、短すぎる場合は送信する前に画面で知らせます。
 
 Supabase のエラーは英語のコード（`invalid_credentials` など）で返ってくるので、画面に出す日本語に置き換える関数を用意しています。
 
@@ -74,8 +70,9 @@ Supabase のエラーは英語のコード（`invalid_credentials` など）で�
 switch (error.code) {
   case "invalid_credentials":
     return "メールアドレスかパスワードが違います。";
-  case "email_not_confirmed":
-    return "確認メールのリンクを開いてから、ログインしてください。";
+  case "user_already_exists":
+  case "email_exists":
+    return "このメールアドレスはすでに登録されています。ログインしてください。";
   // ...
 }
 ```
@@ -139,7 +136,7 @@ await getSupabase().auth.signOut({ scope: "local" });
 
 Supabase を使うことで、パスワードの保存やログイン状態の管理といった難しい部分を任せつつ、次のようなしっかりした仕組みを作れました。
 
-- メール確認付きの登録で、なりすまし登録を防ぐ
+- メールアドレスとパスワードだけで、すぐに使い始められる登録
 - RLS で、自分のデータだけを読み書きできるようにする
 - 二段階認証を、画面とデータベースの両方で強制する
 - 端末ごとのログアウトと、パスワード確認付きのアカウント削除
