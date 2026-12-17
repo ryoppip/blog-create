@@ -16,9 +16,23 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "CAMP GUILD",
+    description:
+      "友達とのキャンプを、企画から日程調整、持ち物と買い出し、キャンプ場の予約、割り勘、写真の思い出までひとつにまとめる Web アプリです。仲間の集まりを「ギルド」、キャンプの募集を「クエスト」と呼ぶ冒険の世界観で作り、LINE の招待リンクからはログインなしでも参加できます。",
+    kind: "キャンプ計画 Webアプリ（開発中）",
+    role: "設計、デザイン、実装",
+    techs: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Supabase"],
+    year: 2026,
+    host: "Vercel",
+    // アプリの画面（/home）はログインが必要なので、誰でも見られる紹介ページ（トップ）にリンクする
+    url: "https://camp-app-kappa.vercel.app/",
+    github: "https://github.com/ryoppip/camp-app",
+    featured: true,
+  },
+  {
     title: "Habit Quest",
     description:
-      "目標を決めて習慣を記録すると、目標ごとの動物キャラクターがマッチョに育っていく習慣管理アプリです。タスク、1日の振り返り、育てたキャラクターのコレクションも備え、ログインと二段階認証で自分のデータを守ります。",
+      "目標を決めて習慣を記録すると、目標ごとの動物キャラクターがマッチョに育っていく習慣管理アプリです。タスク、習慣ごとのスタンプカード、育てたキャラクターのコレクションも備え、ログインと二段階認証で自分のデータを守ります。",
     kind: "習慣管理 Webアプリ",
     role: "設計、デザイン、実装",
     techs: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "Vitest"],
