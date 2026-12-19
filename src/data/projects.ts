@@ -19,7 +19,7 @@ export const projects: Project[] = [
     title: "CAMP GUILD",
     description:
       "友達とのキャンプを、企画から日程調整、持ち物と買い出し、キャンプ場の予約、割り勘、写真の思い出までひとつにまとめる Web アプリです。仲間の集まりを「ギルド」、キャンプの募集を「クエスト」と呼ぶ冒険の世界観で作り、LINE の招待リンクからはログインなしでも参加できます。",
-    kind: "キャンプ計画 Webアプリ（開発中）",
+    kind: "キャンプ計画 Webアプリ",
     role: "設計、デザイン、実装",
     techs: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Supabase"],
     year: 2026,
