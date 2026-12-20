@@ -25,8 +25,8 @@ export default function Home() {
     <>
       <Masthead />
 
-      {/* スマートフォンでは、ロゴの下の紹介文との間を詰めるため上の余白を小さくする */}
-      <section className="py-28 max-sm:pt-10 max-sm:pb-20">
+      {/* 上の紹介文との間は詰める（PCは上の余白を小さめに、スマートフォンはさらに小さく） */}
+      <section className="pt-16 pb-28 max-sm:pt-8 max-sm:pb-20">
         <Container>
           <SectionHeading
             title="Journal"
