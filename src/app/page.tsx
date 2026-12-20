@@ -1,7 +1,7 @@
 import { JournalIndex } from "@/components/blog/JournalIndex";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { ContactLink } from "@/components/home/ContactLink";
-import { Masthead, SiteFacts } from "@/components/home/Masthead";
+import { Masthead } from "@/components/home/Masthead";
 import { WorksBand } from "@/components/home/WorksBand";
 import { Container } from "@/components/layout/Container";
 import { ProfileSummary } from "@/components/profile/ProfileSummary";
@@ -23,7 +23,7 @@ export default function Home() {
 
   return (
     <>
-      <Masthead latestDate={posts[0]?.date} />
+      <Masthead />
 
       {/* スマートフォンでは、ロゴの下の紹介文との間を詰めるため上の余白を小さくする */}
       <section className="py-28 max-sm:pt-10 max-sm:pb-20">
@@ -35,8 +35,6 @@ export default function Home() {
             className="reveal"
           />
           <JournalIndex posts={latest} />
-          {/* 著者、得意分野、最終更新日（スマートフォンでだけ、ここに表示する） */}
-          <SiteFacts latestDate={posts[0]?.date} />
         </Container>
       </section>
 

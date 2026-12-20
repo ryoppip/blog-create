@@ -14,8 +14,6 @@ export const siteConfig = {
   tagline: "学びを、コードと言葉で残す。",
   author: "Ryoya",
   role: "Web Developer（学習中）",
-  // トップページに表示する得意分野
-  focus: "Next.js / TypeScript",
   github: "https://github.com/ryoppip",
   // フッターの著作権表示に使う年
   copyrightYear: 2026,

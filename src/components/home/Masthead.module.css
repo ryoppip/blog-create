@@ -64,66 +64,13 @@
   animation: fadeDown 1s 0.5s cubic-bezier(0.2, 0.75, 0.2, 1) both;
 }
 
-/* 紹介文、著者、得意分野、最終更新日を並べた帯 */
-.info {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+/* 景色の下の紹介文 */
+.intro {
   margin: 0;
+  padding: 20px 0 28px;
   border-top: 1px solid var(--rule);
-  animation: fadeUp 0.9s 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both;
-}
-.info > * {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  margin: 0;
-  padding: 20px 24px 28px 0;
-}
-.info > * + * {
-  padding-left: 24px;
-  border-left: 1px solid var(--border);
-}
-.info p {
-  max-width: 30em;
   font-size: 15.5px;
-}
-.info dt,
-.mobileFacts dt {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-.info dd,
-.mobileFacts dd {
-  margin: 0;
-  font-family: var(--font-latin);
-  font-weight: 600;
-  font-size: 17px;
-  letter-spacing: 0;
-  color: var(--foreground);
-}
-
-/* 著者、得意分野、最終更新日：スマートフォンではロゴの下から外し、記事一覧の下に表示する */
-.mobileFacts {
-  display: none;
-}
-@media (max-width: 640px) {
-  .desktopOnly {
-    display: none !important;
-  }
-  .mobileFacts {
-    display: grid;
-    margin-top: 48px;
-    border-top: 1px solid var(--rule);
-  }
-  .mobileFacts dl {
-    display: grid;
-    gap: 6px;
-    margin: 0;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--border);
-  }
+  animation: fadeUp 0.9s 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both;
 }
 
 @keyframes rise {
@@ -149,27 +96,6 @@
   }
 }
 
-@media (max-width: 960px) {
-  .info {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .info > :first-child {
-    grid-column: 1 / -1;
-    padding-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .info > :nth-child(2) {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .info > :nth-child(4) {
-    grid-column: 1 / -1;
-    padding-left: 0;
-    border-top: 1px solid var(--border);
-    border-left: 0;
-  }
-}
-
 @media (max-width: 640px) {
   .stage {
     padding-top: 36px;
@@ -188,18 +114,8 @@
     font-size: 18px;
     letter-spacing: 0.08em;
   }
-  .info {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .info > *,
-  .info > * + * {
+  .intro {
     padding: 16px 0;
-    border-top: 1px solid var(--border);
-    border-left: 0;
-  }
-  .info > :first-child {
-    border-top: 0;
-    border-bottom: 0;
   }
 }
 
@@ -207,7 +123,7 @@
   .line > span,
   .dot,
   .tagline,
-  .info {
+  .intro {
     animation: none;
   }
 }

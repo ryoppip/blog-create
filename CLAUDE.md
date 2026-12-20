@@ -52,7 +52,7 @@ Next.js のコードを書く前に [AGENTS.md](AGENTS.md) に従い、`node_mod
 ### そのほか
 
 - ページは静的生成を基本とする。`cacheComponents` が有効なため、サーバーコンポーネントで `new Date()` などの現在時刻を使うと事前生成でエラーになる。
-- サイト名、キャッチコピー、著者、得意分野、メニューは `src/config/site.ts`、プロフィールの内容は `src/data/profile.ts`（仮の内容。書き換えたら `isPlaceholder` を `false` にする）、制作実績は `src/data/projects.ts`（`featured: true` はトップページにも表示）にまとめる。
+- サイト名、キャッチコピー、著者、メニューは `src/config/site.ts`、プロフィールの内容は `src/data/profile.ts`（仮の内容。書き換えたら `isPlaceholder` を `false` にする）、制作実績は `src/data/projects.ts`（`featured: true` はトップページにも表示）にまとめる。
 - お問い合わせは Google フォームを `src/app/contact/page.tsx` に iframe で埋め込む。埋め込み先の高さは自動調整できないため `FORM_HEIGHT` で指定している。
 - サイトの URL（`siteConfig.url`）は、Vercel が自動で設定する `VERCEL_PROJECT_PRODUCTION_URL` から作る。未設定の手元では `http://localhost:3000` になる。
 - ページのメタデータは `src/lib/metadata.ts` の `pageMetadata` で作る。各ページで設定しないと、共通レイアウトのサイト名が全ページの SNS 用タイトル（`og:title`）になる。
