@@ -2,7 +2,7 @@ import { JournalIndex } from "@/components/blog/JournalIndex";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { Container } from "@/components/layout/Container";
 import { pageMetadata } from "@/lib/metadata";
-import { getAllPosts, getTagCounts } from "@/lib/posts";
+import { getAllPosts, getCategoryCounts } from "@/lib/posts";
 
 export const metadata = pageMetadata({
   title: "Journal",
@@ -17,7 +17,7 @@ export default function BlogPage() {
   return (
     <Container className="py-16 sm:py-24">
       <SectionHeading as="h1" title="Journal" ja="記事" />
-      <JournalIndex posts={posts} tags={getTagCounts(posts)} />
+      <JournalIndex posts={posts} categories={getCategoryCounts(posts)} />
     </Container>
   );
 }

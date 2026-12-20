@@ -2,7 +2,8 @@
 title: "WordPressと比べてわかる、自作ブログの記事の投稿方法"
 date: "2026-11-16"
 description: "WordPress を使わずに自作したこのブログでは、記事をどうやって投稿しているのか。WordPress と比べながら、専門知識がなくても分かるように紹介します。"
-tags: ["ブログ運営", "Next.js"]
+category: "ブログ運営"
+tags: ["Next.js"]
 draft: false
 ---
 
@@ -78,7 +79,8 @@ WordPress でいう、編集画面の右側にある「カテゴリー」や「�
 title: "React の useState を理解する"
 date: "2026-11-20"
 description: "記事一覧に表示される短い説明文です。"
-tags: ["React", "初心者向け"]
+category: "技術メモ"
+tags: ["React"]
 draft: true
 ---
 ```
@@ -88,7 +90,8 @@ draft: true
 - `title`：記事のタイトル
 - `date`：公開日
 - `description`：記事一覧や、SNS でシェアされたときに表示される紹介文
-- `tags`：記事の分類（WordPress のカテゴリーやタグにあたる）
+- `category`：記事のカテゴリ。「アプリ制作」「技術メモ」「ブログ運営」から1つ選ぶ（WordPress のカテゴリーにあたる）
+- `tags`：アプリ名や技術名などの補足のラベル（WordPress のタグにあたる）
 - `draft`：`true` にしておくと「下書き」になり、公開サイトには表示されない
 
 WordPress の「下書き保存」と同じように、`draft: true` のままにしておけば、書きかけの記事が誤って公開されることはありません。

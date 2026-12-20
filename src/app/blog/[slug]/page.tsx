@@ -60,13 +60,12 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
         </Link>
 
         <header className={styles.head}>
-          {meta.tags.length > 0 && (
-            <div className={styles.tags}>
-              {meta.tags.map((tag) => (
-                <span key={tag}>{tag}</span>
-              ))}
-            </div>
-          )}
+          <div className={styles.tags}>
+            <span className={styles.category}>{meta.category}</span>
+            {meta.tags.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
           <h1 className={styles.title}>{meta.title}</h1>
         </header>
 

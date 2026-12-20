@@ -36,6 +36,12 @@
   border-radius: 999px;
   font-size: 12px;
 }
+/* カテゴリは枠を藍色にして、補足のタグと区別する */
+.tags .category {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
 .title {
   margin: 0;
   font-family: var(--font-display);

@@ -7,7 +7,7 @@ import { Container } from "@/components/layout/Container";
 import { ProfileSummary } from "@/components/profile/ProfileSummary";
 import { homeProjects } from "@/data/projects";
 import { pageMetadata } from "@/lib/metadata";
-import { getAllPosts, getTagCounts } from "@/lib/posts";
+import { getAllPosts, getCategoryCounts } from "@/lib/posts";
 
 export const metadata = pageMetadata({ path: "/" });
 
@@ -34,7 +34,7 @@ export default function Home() {
             more={{ href: "/blog", label: "すべての記事" }}
             className="reveal"
           />
-          <JournalIndex posts={latest} tags={getTagCounts(latest)} />
+          <JournalIndex posts={latest} categories={getCategoryCounts(latest)} />
           {/* 著者、得意分野、最終更新日（スマートフォンでだけ、ここに表示する） */}
           <SiteFacts latestDate={posts[0]?.date} />
         </Container>

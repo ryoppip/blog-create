@@ -40,10 +40,11 @@ Next.js のコードを書く前に [AGENTS.md](AGENTS.md) に従い、`node_mod
 
 ### 記事
 
-- 記事は `content/posts/` の MDX ファイルで管理する。`src/lib/posts.ts` が記事情報（`getFrontmatter`）、読了時間、目次（`getHeadings`）、次の記事（`getNextPost`）、タグの件数を作り、`src/components/blog/MdxContent.tsx` が本文を表示する。
+- 記事は `content/posts/` の MDX ファイルで管理する。`src/lib/posts.ts` が記事情報（`getFrontmatter`）、読了時間、目次（`getHeadings`）、次の記事（`getNextPost`）、カテゴリごとの件数（`getCategoryCounts`）を作り、`src/components/blog/MdxContent.tsx` が本文を表示する。
 - 大見出し（`##`）には `src/lib/rehype-section-ids.ts` が `sec-1`、`sec-2`…の id を付け、`getHeadings` も同じ順で id を作る。番号「01」「02」は `globals.css` の CSS カウンターで表示する。どちらもコードブロック内の行は数えない。
 - コードは常に暗い背景で表示し、配色は github-dark の1つだけ。` ```tsx title="Hello.tsx" ` のように書くとファイル名が出る。コピーボタンは `CodeBlock`（MDX の `<pre>` を置き換え）。
 - `draft: true` の記事は、本番では一覧と記事ページの両方から除外する（開発中は表示する）。
+- 記事には `category` を1つだけ付ける（`src/lib/posts.ts` の `CATEGORIES`：アプリ制作 / 技術メモ / ブログ運営）。一覧の絞り込みボタンと一覧の表示はカテゴリだけを使う。`tags` はアプリ名・技術名に限った補足のラベルで、記事ページのタイトルの上にだけ出す。1本の記事にしか付かないようなタグは作らない。
 - 記事ファイルは同期処理（`readFileSync`）で読む。コンポーネント内で `await readFile()` を使うと、`cacheComponents` の事前生成で `use cache` か `<Suspense>` が必要になる。
 - MDX の変換は内部で現在時刻を読むため、`MdxContent` に `"use cache"` を付けている。外すと事前生成でエラーになる。
 - `/blog/[slug]` は `instant = false` を設定している。Vercel 上では、存在しない記事に HTTP 404 が返ることを確認済み（手元の `next start` では 200 と `noindex` になる）。

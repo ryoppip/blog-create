@@ -10,13 +10,18 @@ const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 // 日本語の文章を1分間に読める文字数の目安。読了時間の計算に使う
 const CHARS_PER_MINUTE = 500;
 
+// 記事のカテゴリ。記事ごとに1つだけ選ぶ。一覧の絞り込みボタンもこの順に並ぶ
+export const CATEGORIES = ["アプリ制作", "技術メモ", "ブログ運営"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
 // 記事の情報（ファイル先頭の --- で囲んだ部分と、本文から計算した読了時間）
 export type PostMeta = {
   slug: string; // URL に使う名前（ファイル名から .mdx を除いたもの）
   title: string;
   date: string; // "2026-11-11" の形式
   description: string;
-  tags: string[];
+  category: Category;
+  tags: string[]; // 補足のラベル（アプリ名や技術名）。記事ページのタイトルの上に出す
   draft: boolean;
   minutes: number; // 読了時間（分）
 };
@@ -69,6 +74,11 @@ function readPost(slug: string): Post {
     throw new Error(`${slug}.mdx の date は "2026-11-11" の形式で書いてください`);
   }
 
+  const category = CATEGORIES.find((c) => c === frontmatter.category);
+  if (!category) {
+    throw new Error(`${slug}.mdx の category は ${CATEGORIES.join(" / ")} のどれかにしてください`);
+  }
+
   const chars = proseLines(strippedSource).join("").replace(/\s/g, "").length;
 
   return {
@@ -78,6 +88,7 @@ function readPost(slug: string): Post {
       date,
       description:
         typeof frontmatter.description === "string" ? frontmatter.description : "",
+      category,
       tags: Array.isArray(frontmatter.tags)
         ? frontmatter.tags.filter((tag): tag is string => typeof tag === "string")
         : [],
@@ -119,13 +130,12 @@ export function getNextPost(slug: string): PostMeta | undefined {
   return posts[(index + 1) % posts.length];
 }
 
-// タグごとの記事数を、記事数の多い順に返す。記事一覧の絞り込みボタンに使う。
-export function getTagCounts(posts: PostMeta[]) {
-  const counts = new Map<string, number>();
-  for (const post of posts) {
-    for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-  }
-  return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count);
+// カテゴリごとの記事数を、CATEGORIES の順で返す（記事がないカテゴリは除く）。記事一覧の絞り込みボタンに使う。
+export function getCategoryCounts(posts: PostMeta[]) {
+  return CATEGORIES.map((category) => ({
+    category,
+    count: posts.filter((post) => post.category === category).length,
+  })).filter(({ count }) => count > 0);
 }
 
 // 本文から大見出し（## で始まる行）を取り出す。目次に使う。
