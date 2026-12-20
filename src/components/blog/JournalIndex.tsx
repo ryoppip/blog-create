@@ -9,12 +9,13 @@ import styles from "./JournalIndex.module.css";
 
 type JournalIndexProps = {
   posts: PostMeta[];
-  categories: { category: Category; count: number }[]; // 絞り込みボタンに並べるカテゴリと記事数
+  // 絞り込みボタンに並べるカテゴリと記事数。渡さなければボタンを出さない（トップページ）
+  categories?: { category: Category; count: number }[];
 };
 
 // 記事一覧。画像を使わず、大きな文字の目次のように並べる。
-// トップページと /blog の両方で使う。
-export function JournalIndex({ posts, categories }: JournalIndexProps) {
+// トップページと /blog の両方で使う。絞り込みボタンは /blog だけに出す。
+export function JournalIndex({ posts, categories = [] }: JournalIndexProps) {
   // 選んでいるカテゴリ。null のときは「すべて」
   const [selected, setSelected] = useState<Category | null>(null);
   const shown = selected ? posts.filter((post) => post.category === selected) : posts;
