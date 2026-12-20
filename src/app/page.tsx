@@ -26,7 +26,7 @@ export default function Home() {
       <Masthead />
 
       {/* 上の紹介文との間は詰める（PCは上の余白を小さめに、スマートフォンはさらに小さく） */}
-      <section className="pt-16 pb-28 max-sm:pt-8 max-sm:pb-20">
+      <section className="pt-6 pb-28 max-sm:pt-4 max-sm:pb-20">
         <Container>
           <SectionHeading
             title="Journal"
